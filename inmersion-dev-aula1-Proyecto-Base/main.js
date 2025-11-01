@@ -1,64 +1,56 @@
-let cantidad = document.getElementById('cantidad'); // Tomar el elemento por ID
-let boton = document.getElementById('generar');
-let contrasena = document.getElementById('contrasena');
+// main.js
+const cantidadInput = document.getElementById('cantidad');
+const botonGenerar = document.getElementById('generar');
+const botonLimpiar = document.getElementById('limpiar');
+const contrasenaInput = document.getElementById('contrasena');
 
-// Palabra reservada, es una constante, no cambia
-const cadenaCaracteres = 'ABCDEFGHIJKLMNÑOPQRSTUVWXZabcdefghijklmnñopqrstuvwxz0123456789!@#$%^&*()';
+const cadenaCaracteres = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZabcdefghijklmnñopqrstuvwxyz0123456789!@#$%^&*()';
 
 function generar() {
-    let numeroDigitado = parseInt(cantidad.value);
-    console.log('Cantidad digitada:', numeroDigitado);
-
+    const numeroDigitado = parseInt(cantidadInput.value);
     if (isNaN(numeroDigitado) || numeroDigitado < 8) {
-        alert("La cantidad de caracteres tiene que ser mayor que 8");
-        return;  // Termina la función si la cantidad es inválida
+        alert("La cantidad de caracteres debe ser mayor o igual a 8");
+        return;
     }
 
     let password = '';
-    for (let i = 0; i < numeroDigitado; i++) {
-        // Generar un caracter aleatorio
-        let caracterAleatorio = cadenaCaracteres[Math.floor(Math.random() * cadenaCaracteres.length)];
-        password += caracterAleatorio;
+    let intentos = 0;
+    const maxIntentos = 100; // Evita loops infinitos
+
+    // Generar hasta que cumpla criterios de seguridad
+    while (intentos < maxIntentos) {
+        password = '';
+        for (let i = 0; i < numeroDigitado; i++) {
+            const caracterAleatorio = cadenaCaracteres[Math.floor(Math.random() * cadenaCaracteres.length)];
+            password += caracterAleatorio;
+        }
+
+        const tieneMayuscula = /[A-ZÑ]/.test(password);
+        const tieneMinuscula = /[a-zñ]/.test(password);
+        const tieneNumero = /\d/.test(password);
+        const tieneSimbolo = /[!@#$%^&*()]/.test(password);
+
+        if (tieneMayuscula && tieneMinuscula && tieneNumero && tieneSimbolo) {
+            break; // Contraseña segura generada
+        }
+        intentos++;
     }
-    console.log('Contraseña generada:', password);
 
-    // Asignar la contraseña generada al campo de texto
-    contrasena.value = password;
+    contrasenaInput.value = password;
 
-    // No es necesario convertir `contrasena` a cadena ya que `contrasena.value` ya es una cadena de texto
-    // y `trim()` no es necesario aquí ya que no hay espacios en blanco en el valor generado
-
-    // Verifica si tiene letras mayúsculas y números
-    let tieneMayuscula = /[A-ZÑ]/.test(password);  // Incluye Ñ en el rango de mayúsculas
-    let tieneNumeros = /\d/.test(password);       // Verifica si contiene números
-
-    console.log("Contraseña generada:", password);
-    console.log("Tiene mayúscula:", tieneMayuscula);
-    console.log("Tiene números:", tieneNumeros);
-
-    // Condicionales para validar la contraseña
-    if (!tieneMayuscula || !tieneNumeros) {
-        alert("La contraseña generada es débil");
+    // Mensaje de seguridad
+    if (intentos >= maxIntentos) {
+        alert("No se pudo generar una contraseña fuerte en el intento, revise la longitud o criterios.");
     } else {
-        alert("La contraseña es fuerte");
+        alert("Contraseña generada con éxito");
     }
 }
 
 function limpiar() {
-    // Selecciona el textbox y limpia su valor
-    contrasena.value = '';
+    contrasenaInput.value = '';
+    cantidadInput.value = '';
 }
 
-
-// let texto = "texto";
-// console.log(typeof cantidad);
-
-
-
-
-
-
-
-
-
-
+// Asignar eventos
+botonGenerar.addEventListener('click', generar);
+botonLimpiar.addEventListener('click', limpiar);
